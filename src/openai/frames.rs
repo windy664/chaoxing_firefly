@@ -7,6 +7,8 @@
 //!    判据才能冻结时间逐字节对拍。
 //! ⚠️ 键序必须与 Python 逐字一致：id / object / created / model / choices / usage。
 
+use std::cell::RefCell;
+
 use crate::openai::pydump::{encode_utf8_strict, py_int_num};
 use crate::protocol::pyjson::{PyDict, PyNum, PyVal, py_dumps, py_dumps_compact};
 
@@ -16,6 +18,39 @@ pub const FRAME_MODEL: &str = "polymas";
 /// `to_openai_stream` 的切块宽度（Python: `re.findall(r"[\s\S]{1,40}")`）
 pub const STREAM_CHUNK_CHARS: usize = 40;
 
+thread_local! {
+    /// Per-request override for the frame model field. Tests and non-HTTP
+    /// callers leave it unset, so the reference constant is preserved.
+    static FRAME_MODEL_OVERRIDE: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// Set the model string used by subsequent response frames on this thread.
+pub fn set_frame_model(model: Option<String>) {
+    FRAME_MODEL_OVERRIDE.with(|slot| *slot.borrow_mut() = model);
+}
+
+fn frame_model() -> String {
+    FRAME_MODEL_OVERRIDE
+        .with(|slot| slot.borrow().clone())
+        .unwrap_or_else(|| FRAME_MODEL.to_owned())
+}
+
+/// Restores the default frame model when dropped (one HTTP request per scope).
+pub struct FrameModelGuard;
+
+impl FrameModelGuard {
+    pub fn new(model: Option<String>) -> Self {
+        set_frame_model(model);
+        Self
+    }
+}
+
+impl Drop for FrameModelGuard {
+    fn drop(&mut self) {
+        set_frame_model(None);
+    }
+}
+
 fn base_frame(created_secs: f64) -> PyDict {
     let mut d = PyDict::new();
     d.set("id", PyVal::Str(FRAME_ID.to_owned()));
@@ -24,7 +59,7 @@ fn base_frame(created_secs: f64) -> PyDict {
         "created",
         PyVal::Num(PyNum::from_i64(py_int_num(created_secs))),
     );
-    d.set("model", PyVal::Str(FRAME_MODEL.to_owned()));
+    d.set("model", PyVal::Str(frame_model()));
     d
 }
 

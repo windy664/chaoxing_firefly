@@ -11,7 +11,7 @@ use crate::gateway::net_http::HttpNet;
 use crate::gateway::runtime::TraceIo;
 use crate::gateway::upstreamclient::Net;
 use crate::log::write::{LogCtx, incoming as log_incoming_write, request as log_request_write};
-use crate::protocol::pyjson::{PyDict, PyNum, PyVal, py_truthy};
+use crate::protocol::pyjson::{PyDict, PyNum, PyVal, py_str, py_truthy};
 use crate::server::chat::{ChatDeps, handle_chat_non_stream};
 use crate::server::handler::{Deps, Freshness, HandlerGateway, env_int};
 use crate::server::handler::{
@@ -534,6 +534,11 @@ where
             return write_resp(stream, &resp);
         };
         gw.set_turn_options(&body);
+        let _frame_model = crate::openai::frames::FrameModelGuard::new(
+            body.get("model")
+                .map(py_str)
+                .filter(|m| !m.is_empty() && m != "None"),
+        );
         if py_truthy(body.get("stream").unwrap_or(&PyVal::None)) {
             let r = {
                 let mut sink = SocketSink { out: stream };

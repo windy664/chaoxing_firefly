@@ -272,6 +272,7 @@ fn stream_and_turn_options() {
         .text()
         .unwrap();
     assert!(body.contains("你好"), "{body}");
+    assert!(body.contains("\"model\": \"alpha-test-1\""), "{body}");
     assert!(body.trim_end().ends_with("[DONE]"), "{body}");
 
     let chats = gw.chats.lock().unwrap();
