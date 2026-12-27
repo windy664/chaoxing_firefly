@@ -1,31 +1,27 @@
-//! lumen-openai — an OpenAI-compatible gateway for a session-based campus AI
-//! chat service.
+//! lumen 网关的 Rust 实现（影子期与 TS 版并存，TS 仍是生产入口）。
 //!
-//! The OpenAI compatibility layer (`server`, `openai`, `protocol`, `prompt`,
-//! `envelope`, `reasoning`, `models`) is ported from the reference gateway.
-//! The upstream adapter (`auth`, `upstream`, `firefly`) is specific to this
-//! service; hosts, credentials and cookies come from the environment.
+//! 布局见 `docs/Rust重构评估与路线-2026-12-12.md` §6.2：一个模块一个目录，
+//! 只许向上依赖（§6.3 的判据靠 `tools/check_rs_deps.py` 守）。
+//!
+//! 波次 0 只有 `cas`（从 Ru41 零改动搬入的 1,028 行 + 验证码样本判据）。
 
-pub mod app_config;
-pub mod auth;
+pub mod app;
+pub mod cas;
+pub mod catalog;
 pub mod config;
 pub mod envelope;
-pub mod error;
 pub mod firefly;
 pub mod gateway;
 pub mod log;
+pub mod logview;
 pub mod models;
 pub mod openai;
 pub mod prompt;
 pub mod protocol;
 pub mod reasoning;
+pub mod runtime;
+pub mod serve;
 pub mod server;
-pub mod sessions;
-pub mod sse;
 pub mod sys;
 pub mod upload;
 pub mod upstream;
-pub mod util;
-
-pub use app_config::Config;
-pub use error::ApiError;

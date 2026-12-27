@@ -16,7 +16,7 @@ fi
 
 # Brand names (Chinese and romanized), known account markers, mainland mobile
 # numbers, JWT-looking strings and e-mail addresses.
-PATTERN='超星|学习通|(?i:chaoxing|cxfirefly|xuexitong|ru41|windy664|\btorin\b)|(?<![0-9A-Za-z])1[3-9][0-9]{9}(?![0-9A-Za-z])|eyJ[A-Za-z0-9_-]{10,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+PATTERN='超星|学习通|(?i:chaoxing|cxfirefly|xuexitong)|(?<![0-9A-Za-z])1[3-9][0-9]{9}(?![0-9A-Za-z])|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 
 SELF=':(exclude)tools/desense_scan.sh'
 

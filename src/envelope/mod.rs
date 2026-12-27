@@ -1,4 +1,4 @@
-//! envelope —— 工具调用**信封**处理的唯一入口（下游可直接依赖 `polymas::envelope`）。
+//! envelope —— 工具调用**信封**处理的唯一入口（下游可直接依赖 `lumen::envelope`）。
 //!
 //! 本目录集中了信封的全部环节，业务层（server / prompt / models）只从
 //! `crate::envelope::*` 取用，不再各自 import 协议层内部文件：
