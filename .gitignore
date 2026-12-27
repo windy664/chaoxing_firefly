@@ -1,0 +1,5 @@
+/target
+.env
+*.log
+cookies.json
+*.cookie
