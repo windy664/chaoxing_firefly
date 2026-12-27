@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use lumen::config::Config;
+use lumen::app_config::Config;
 use lumen::server::{router, AppState};
 use lumen::util::log;
 

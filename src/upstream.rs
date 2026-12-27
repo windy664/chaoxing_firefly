@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use tokio::sync::Mutex;
 
 use crate::auth::{Auth, Session};
-use crate::config::Config;
+use crate::app_config::Config;
 use crate::error::ApiError;
 use crate::models::{self, UpstreamModel};
 use crate::util::log;

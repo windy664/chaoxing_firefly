@@ -10,7 +10,7 @@ use serde_json::Value;
 use tokio::sync::Mutex;
 use url::form_urlencoded;
 
-use crate::config::Config;
+use crate::app_config::Config;
 use crate::error::ApiError;
 use crate::util::{log, write_private};
 

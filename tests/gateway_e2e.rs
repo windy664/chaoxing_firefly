@@ -8,7 +8,7 @@ use axum::{Json, Router};
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
 
-use lumen::config::Config;
+use lumen::app_config::Config;
 use lumen::server::{router, AppState};
 
 #[derive(Clone)]
