@@ -13,6 +13,9 @@ use super::config::Config;
 /// dispatching the request.
 pub trait TurnOptions {
     fn set_turn_options(&mut self, body: &PyDict);
+    /// Replace an omitted / alias model with the concrete first model slug so
+    /// the response echoes a model that actually appears in `/v1/models`.
+    fn fill_default_model(&mut self, _body: &mut PyDict) {}
 }
 
 #[derive(Default)]
@@ -82,6 +85,20 @@ impl FireflyGateway {
 }
 
 impl TurnOptions for FireflyGateway {
+    fn fill_default_model(&mut self, body: &mut PyDict) {
+        let needs_default = match body.get("model") {
+            None => true,
+            Some(v) => {
+                let m = py_str(v);
+                let m = m.trim();
+                m.is_empty() || m == "auto" || m == crate::openai::DEFAULT_MODEL_ID
+            }
+        };
+        if needs_default && let Ok(model) = self.client.resolve_model(None) {
+            body.set("model", PyVal::Str(model.slug()));
+        }
+    }
+
     fn set_turn_options(&mut self, body: &PyDict) {
         let thinking = match body.get("thinking") {
             Some(v) => py_truthy(v),
@@ -121,6 +138,10 @@ impl TurnOptions for FireflyGateway {
 impl HandlerGateway for FireflyGateway {
     fn api_key(&self) -> String {
         self.api_key.clone()
+    }
+
+    fn include_default_model(&self) -> bool {
+        false
     }
 
     fn upstream_models(&mut self, _course: &str) -> Result<Vec<PyVal>, String> {

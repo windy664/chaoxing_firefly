@@ -31,6 +31,11 @@ pub struct Response {
 /// 网关侧能力（真实实现是 `gateway::TsGateway`；判据用桩）。
 pub trait HandlerGateway {
     fn api_key(&self) -> String;
+    /// Whether `/v1/models` should prepend the synthetic default row.
+    /// Adapters whose upstream already enumerates every model return false.
+    fn include_default_model(&self) -> bool {
+        true
+    }
     /// Python `gw.upstream_models(course)`；TS 侧异常被 `except: pass` 吞掉。
     fn upstream_models(&mut self, course: &str) -> Result<Vec<PyVal>, String>;
     fn static_aliases(&self) -> Option<PyVal> {
@@ -345,12 +350,14 @@ pub fn handle_get(gw: &mut dyn HandlerGateway, req: &Request, deps: &dyn Deps) -
             return resp;
         }
         let mut data: Vec<PyVal> = Vec::new();
-        let mut first = PyDict::new();
-        first.set("id", PyVal::Str(crate::openai::DEFAULT_MODEL_ID.to_owned()));
-        first.set("object", PyVal::Str("model".to_owned()));
-        first.set("owned_by", PyVal::Str("polymas".to_owned()));
-        first.set("kind", PyVal::Str("default".to_owned()));
-        data.push(PyVal::Dict(first));
+        if gw.include_default_model() {
+            let mut first = PyDict::new();
+            first.set("id", PyVal::Str(crate::openai::DEFAULT_MODEL_ID.to_owned()));
+            first.set("object", PyVal::Str("model".to_owned()));
+            first.set("owned_by", PyVal::Str("polymas".to_owned()));
+            first.set("kind", PyVal::Str("default".to_owned()));
+            data.push(PyVal::Dict(first));
+        }
 
         if let Ok(models) = gw.upstream_models("") {
             for m in models {

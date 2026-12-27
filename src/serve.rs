@@ -529,10 +529,11 @@ where
         if let Some(resp) = pre.resp {
             return write_resp(stream, &resp);
         }
-        let Some(body) = pre.req else {
+        let Some(mut body) = pre.req else {
             let resp = json_response(405, &err_obj("method not allowed", None));
             return write_resp(stream, &resp);
         };
+        gw.fill_default_model(&mut body);
         gw.set_turn_options(&body);
         let _frame_model = crate::openai::frames::FrameModelGuard::new(
             body.get("model")

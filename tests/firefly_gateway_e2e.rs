@@ -230,9 +230,7 @@ fn models_and_non_stream_chat() {
         .iter()
         .filter_map(|m| m["id"].as_str())
         .collect();
-    assert!(ids.contains(&lumen::openai::DEFAULT_MODEL_ID), "{ids:?}");
-    assert!(ids.contains(&"alpha-test-1"), "{ids:?}");
-    assert!(ids.contains(&"beta-test-2"), "{ids:?}");
+    assert_eq!(ids, vec!["alpha-test-1", "beta-test-2"]);
 
     let resp: Value = http
         .post(format!("{}/v1/chat/completions", gw.base))
@@ -247,8 +245,20 @@ fn models_and_non_stream_chat() {
     assert_eq!(resp["choices"][0]["message"]["content"], "你好");
     assert_eq!(resp["choices"][0]["finish_reason"], "stop");
 
+    // Omitting `model` resolves to the first upstream model, and the response
+    // echoes that slug instead of the synthetic default constant.
+    let omitted: Value = http
+        .post(format!("{}/v1/chat/completions", gw.base))
+        .json(&json!({"messages": [{"role": "user", "content": "hi"}]}))
+        .send()
+        .unwrap()
+        .json()
+        .unwrap();
+    assert_eq!(omitted["model"], "alpha-test-1");
+
     let chats = gw.chats.lock().unwrap();
     assert_eq!(chats[0]["model"], "up-b");
+    assert_eq!(chats[1]["model"], "up-a");
     assert!(chats[0]["content"].as_str().unwrap().contains("hi"));
 }
 
